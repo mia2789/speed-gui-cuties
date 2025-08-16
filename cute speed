@@ -1,0 +1,284 @@
+-- Ultimate Mobile-Friendly Speed GUI
+local TweenService = game:GetService("TweenService")
+local UIS = game:GetService("UserInputService")
+local Debris = game:GetService("Debris")
+local RunService = game:GetService("RunService")
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local humanoid = char:WaitForChild("Humanoid")
+
+-- Sound
+local function playPop()
+    local sound = Instance.new("Sound", workspace)
+    sound.SoundId = "rbxassetid://9118826775"
+    sound.Volume = 1
+    sound:Play()
+    Debris:AddItem(sound,2)
+end
+
+-- ScreenGui
+local screenGui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+screenGui.ResetOnSpawn = false
+screenGui.IgnoreGuiInset = true -- cover top/status bars on mobile
+
+-- Welcome Screen
+local welcome = Instance.new("Frame", screenGui)
+welcome.Size = UDim2.new(1,0,1,0)
+welcome.Position = UDim2.new(0,0,0,0)
+welcome.BackgroundColor3 = Color3.fromRGB(0,0,0)
+welcome.BorderSizePixel = 0
+
+local welcomeText = Instance.new("TextLabel", welcome)
+welcomeText.AnchorPoint = Vector2.new(0.5,0.5)
+welcomeText.Position = UDim2.new(0.5,0,0.45,0)
+welcomeText.Size = UDim2.new(0.8,0,0.3,0)
+welcomeText.Text = "I LOVE KEITH"
+welcomeText.Font = Enum.Font.GothamBlack
+welcomeText.TextScaled = true
+welcomeText.TextColor3 = Color3.fromRGB(255,0,0)
+welcomeText.BackgroundTransparency = 1
+local glow = Instance.new("UIStroke", welcomeText)
+glow.Thickness = 3
+glow.Color = Color3.fromRGB(255,0,0)
+
+local subText = Instance.new("TextLabel", welcome)
+subText.AnchorPoint = Vector2.new(0.5,0)
+subText.Position = UDim2.new(0.5,0,0.7,0)
+subText.Size = UDim2.new(0.6,0,0,30)
+subText.Text = "Made by Keith's GF aka Queen Mia"
+subText.Font = Enum.Font.Gotham
+subText.TextScaled = true
+subText.TextColor3 = Color3.fromRGB(255,182,193)
+subText.BackgroundTransparency = 1
+
+-- Pulsing Welcome
+TweenService:Create(welcomeText,TweenInfo.new(0.4,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut,-1,true),{TextTransparency=0.5}):Play()
+TweenService:Create(glow,TweenInfo.new(0.4,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut,-1,true),{Transparency=0.7}):Play()
+task.wait(2.5)
+TweenService:Create(welcome,TweenInfo.new(1),{BackgroundTransparency=1}):Play()
+task.wait(1)
+welcome:Destroy()
+
+-- Main Frame
+local mainFrame = Instance.new("Frame", screenGui)
+mainFrame.Size = UDim2.new(0,260,0,50)
+mainFrame.Position = UDim2.new(0.5,0,0.5,0)
+mainFrame.AnchorPoint = Vector2.new(0.5,0.5)
+mainFrame.BackgroundColor3 = Color3.fromRGB(255,200,230)
+mainFrame.BorderSizePixel = 0
+mainFrame.ClipsDescendants = true
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0,16)
+Instance.new("UIScale", mainFrame).Scale = 1
+
+-- Gradient & Pulse
+local grad = Instance.new("UIGradient", mainFrame)
+grad.Color = ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(255,170,200)),ColorSequenceKeypoint.new(1,Color3.fromRGB(200,220,255))})
+grad.Rotation = 45
+
+local UIStroke = Instance.new("UIStroke", mainFrame)
+UIStroke.Thickness = 4
+UIStroke.Color = Color3.fromRGB(255,120,180)
+UIStroke.Transparency = 0.3
+TweenService:Create(UIStroke,TweenInfo.new(0.7,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut,-1,true),{Transparency=0.7}):Play()
+
+-- Floating Main Frame
+task.spawn(function()
+    local up = true
+    while true do
+        local tween = TweenService:Create(mainFrame,TweenInfo.new(1.5,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut),{Position=mainFrame.Position+UDim2.new(0,0,0,up and 5 or -5)})
+        tween:Play()
+        up = not up
+        tween.Completed:Wait()
+    end
+end)
+
+-- Title
+local title = Instance.new("TextLabel", mainFrame)
+title.Size = UDim2.new(1,0,0,35)
+title.Position = UDim2.new(0,0,0,0)
+title.Text = "✨ Speed Control ✨"
+title.TextColor3 = Color3.fromRGB(255,255,255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 22
+title.BackgroundTransparency = 1
+local titleGrad = Instance.new("UIGradient", title)
+titleGrad.Color = ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(255,120,180)),ColorSequenceKeypoint.new(1,Color3.fromRGB(255,220,180))})
+
+-- Rainbow title animation
+task.spawn(function()
+    local rainbowColors = {Color3.fromRGB(255,120,180),Color3.fromRGB(255,220,180),Color3.fromRGB(255,255,120),Color3.fromRGB(180,255,220)}
+    local index = 1
+    while true do
+        title.TextColor3 = rainbowColors[index]
+        index = index%#rainbowColors+1
+        task.wait(0.4)
+    end
+end)
+
+-- Slider
+local sliderBack = Instance.new("Frame", mainFrame)
+sliderBack.Size = UDim2.new(0.8,0,0,12)
+sliderBack.Position = UDim2.new(0.1,0,0.5,0)
+sliderBack.BackgroundColor3 = Color3.fromRGB(230,230,230)
+Instance.new("UICorner",sliderBack).CornerRadius=UDim.new(0,8)
+
+local sliderFill = Instance.new("Frame",sliderBack)
+sliderFill.Size = UDim2.new(0.3,0,1,0)
+sliderFill.BackgroundColor3 = Color3.fromRGB(255,120,180)
+Instance.new("UICorner",sliderFill).CornerRadius=UDim.new(0,8)
+local sliderGrad = Instance.new("UIGradient",sliderFill)
+sliderGrad.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(255,120,180)),ColorSequenceKeypoint.new(1,Color3.fromRGB(255,200,230))})
+
+local thumb = Instance.new("Frame", sliderBack)
+thumb.Size = UDim2.new(0,16,0,16)
+thumb.Position = UDim2.new(0.3,-8,0.5,-8)
+thumb.BackgroundColor3 = Color3.fromRGB(255,255,255)
+Instance.new("UICorner", thumb).CornerRadius=UDim.new(1,0)
+local thumbGlow = Instance.new("UIStroke", thumb)
+thumbGlow.Thickness = 2
+thumbGlow.Color = Color3.fromRGB(255,200,230)
+thumbGlow.Transparency = 0.5
+
+-- Speed label
+local speedLabel = Instance.new("TextLabel", mainFrame)
+speedLabel.Size = UDim2.new(1,0,0,30)
+speedLabel.Position = UDim2.new(0,0,0.65,0)
+speedLabel.Text = "WalkSpeed: 16"
+speedLabel.TextColor3 = Color3.fromRGB(80,80,80)
+speedLabel.Font = Enum.Font.Gotham
+speedLabel.TextSize = 16
+speedLabel.BackgroundTransparency = 1
+
+-- Minimize & Reopen button
+local minimize = Instance.new("TextButton",mainFrame)
+minimize.Size=UDim2.new(0,25,0,25)
+minimize.Position=UDim2.new(1,-30,0,5)
+minimize.Text="-"
+minimize.TextColor3=Color3.fromRGB(255,255,255)
+minimize.Font=Enum.Font.GothamBold
+minimize.TextSize=22
+minimize.BackgroundColor3=Color3.fromRGB(255,100,150)
+Instance.new("UICorner",minimize).CornerRadius=UDim.new(0,8)
+
+local reopen = Instance.new("TextButton",screenGui)
+reopen.Size=UDim2.new(0,120,0,45)
+reopen.Position=UDim2.new(0,20,0.8,0)
+reopen.Text="✨ Open Menu ✨"
+reopen.Visible=false
+reopen.TextColor3=Color3.fromRGB(255,255,255)
+reopen.Font=Enum.Font.GothamBold
+reopen.TextSize=18
+reopen.BackgroundColor3=Color3.fromRGB(255,150,200)
+Instance.new("UICorner",reopen).CornerRadius=UDim.new(0,12)
+
+-- Cute hover animation for open button
+local function hover(button)
+    button.MouseEnter:Connect(function()
+        TweenService:Create(button,TweenInfo.new(0.3),{BackgroundColor3=Color3.fromRGB(255,200,220),TextSize=20}):Play()
+    end)
+    button.MouseLeave:Connect(function()
+        TweenService:Create(button,TweenInfo.new(0.3),{BackgroundColor3=Color3.fromRGB(255,150,200),TextSize=18}):Play()
+    end)
+    button.MouseButton1Click:Connect(function()
+        playPop()
+    end)
+end
+hover(reopen)
+
+-- GUI entrance tween
+TweenService:Create(mainFrame,TweenInfo.new(0.7,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Size=UDim2.new(0,260,0,160)}):Play()
+
+-- Draggable mobile-friendly
+do
+    local dragging=false
+    local dragInput, startMouse, startPos
+    local function update(input)
+        local delta=input.Position-startMouse
+        mainFrame.Position=UDim2.new(0,math.clamp(startPos.X+delta.X,0,workspace.CurrentCamera.ViewportSize.X-mainFrame.AbsoluteSize.X),
+                                     0,math.clamp(startPos.Y+delta.Y,0,workspace.CurrentCamera.ViewportSize.Y-mainFrame.AbsoluteSize.Y))
+    end
+    mainFrame.InputBegan:Connect(function(input)
+        if input.UserInputType==Enum.UserInputType.Touch or input.UserInputType==Enum.UserInputType.MouseButton1 then
+            dragging=true
+            startMouse=input.Position
+            startPos=mainFrame.Position
+            input.Changed:Connect(function()
+                if input.UserInputState==Enum.UserInputState.End then dragging=false end
+            end)
+        end
+    end)
+    mainFrame.InputChanged:Connect(function(input)
+        if input.UserInputType==Enum.UserInputType.MouseMovement or input.UserInputType==Enum.UserInputType.Touch then
+            dragInput=input
+        end
+    end)
+    UIS.InputChanged:Connect(function(input)
+        if input==dragInput and dragging then update(input) end
+    end)
+end
+
+-- Slider functionality mobile-friendly
+local moving=false
+local conn
+local function createSpark(x,y)
+    local s=Instance.new("Frame",sliderBack)
+    s.Size=UDim2.new(0,4,0,4)
+    s.Position=UDim2.new(0,x-2,0,y-2)
+    s.BackgroundColor3=Color3.fromRGB(math.random(200,255),math.random(100,255),math.random(180,255))
+    Instance.new("UICorner",s).CornerRadius=UDim.new(1,0)
+    TweenService:Create(s,TweenInfo.new(0.5),{BackgroundTransparency=1,Position=UDim2.new(0,x+math.random(-5,5),0,y+math.random(-5,5))}):Play()
+    Debris:AddItem(s,0.7)
+end
+
+sliderBack.InputBegan:Connect(function(input)
+    if input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch then
+        moving=true
+        playPop()
+    end
+end)
+sliderBack.InputEnded:Connect(function(input)
+    if input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch then
+        moving=false
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if moving and (input.UserInputType==Enum.UserInputType.MouseMovement or input.UserInputType==Enum.UserInputType.Touch) then
+        local pos = input.Position.X
+        local relative = math.clamp((pos - sliderBack.AbsolutePosition.X)/sliderBack.AbsoluteSize.X,0,1)
+        sliderFill:TweenSize(UDim2.new(relative,0,1,0),"Out","Quad",0.1,true)
+        thumb.Position=UDim2.new(relative,-8,0.5,-8)
+        humanoid.WalkSpeed = math.floor(16+relative*100)
+        speedLabel.Text="WalkSpeed: "..humanoid.WalkSpeed
+        createSpark(relative*sliderBack.AbsoluteSize.X,6)
+    end
+end)
+
+-- Minimize / reopen
+minimize.MouseButton1Click:Connect(function()
+    TweenService:Create(mainFrame,TweenInfo.new(0.5,Enum.EasingStyle.Back,Enum.EasingDirection.In),{Size=UDim2.new(0,0,0,0)}):Play()
+    task.wait(0.5)
+    mainFrame.Visible=false
+    reopen.Visible=true
+end)
+reopen.MouseButton1Click:Connect(function()
+    mainFrame.Visible=true
+    TweenService:Create(mainFrame,TweenInfo.new(0.6,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Size=UDim2.new(0,260,0,160)}):Play()
+    reopen.Visible=false
+end)
+
+-- Floating particles background
+task.spawn(function()
+    while true do
+        for i=1,5 do
+            local f=Instance.new("Frame",mainFrame)
+            f.Size=UDim2.new(0,6,0,6)
+            f.Position=UDim2.new(math.random(),0,1,0)
+            f.BackgroundColor3=Color3.fromRGB(math.random(200,255),math.random(100,255),math.random(180,255))
+            Instance.new("UICorner",f).CornerRadius=UDim.new(1,0)
+            TweenService:Create(f,TweenInfo.new(2+math.random(),Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{Position=UDim2.new(math.random(),0,0,-10),BackgroundTransparency=1,Rotation=math.random(0,360)}):Play()
+            Debris:AddItem(f,2)
+        end
+        task.wait(1)
+    end
+end)
