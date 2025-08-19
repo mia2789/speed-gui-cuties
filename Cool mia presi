@@ -1,0 +1,47 @@
+-- Place this in a LocalScript inside StarterGui > ScreenGui
+-- The ScreenGui should contain a Frame with: 
+-- Title (TextLabel), Body (TextLabel), NextButton (TextButton), PrevButton (TextButton)
+
+local slides = {
+    {title = "Why I Should Be Co-Owner", body = "Welcome! This presentation will explain why I’m the perfect choice."},
+    {title = "Experience", body = "I have strong scamming and scripting skills, making me a cool  partner."},
+    {title = "Teamwork", body = "I work well with nobody, always hating on teammates’ ideas."},
+    {title = "Dedication", body = "I’m active, lazy, and sweaty to help the game succeed."},
+    {title = "Vision", body = "I have stolen ideas to expand and decrease server members."},
+    {title = "Conclusion", body = "Making me co-owner means teamwork, progress, and success!"}
+}
+
+local frame = script.Parent -- Assuming the LocalScript is in the Frame
+local titleLabel = frame:WaitForChild("Title")
+local bodyLabel = frame:WaitForChild("Body")
+local nextButton = frame:WaitForChild("NextButton")
+local prevButton = frame:WaitForChild("PrevButton")
+
+local currentSlide = 1
+
+-- Function to update slide
+local function showSlide(index)
+    local slide = slides[index]
+    if slide then
+        titleLabel.Text = slide.title
+        bodyLabel.Text = slide.body
+    end
+end
+
+-- Button connections
+nextButton.MouseButton1Click:Connect(function()
+    if currentSlide < #slides then
+        currentSlide += 1
+        showSlide(currentSlide)
+    end
+end)
+
+prevButton.MouseButton1Click:Connect(function()
+    if currentSlide > 1 then
+        currentSlide -= 1
+        showSlide(currentSlide)
+    end
+end)
+
+-- Show the first slide
+showSlide(currentSlide)
